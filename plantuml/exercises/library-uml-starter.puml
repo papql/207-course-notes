@@ -27,19 +27,67 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+abstract class CirculatingItem {
+  - borrower : Member
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem
+
+class Member {
+  - memberNumber : String
+  - lateFee : BigDecimal
+  + logIn(memberNumber : String) : boolean
+  + clearLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  + add(item : Item) : void
+  + find(catalogueNumber : String) : Item
+}
+
+class Hold
+
+Item <|-- CirculatingItem
+Item <|-- ReferenceItem
+Borrowable <|.. CirculatingItem
+CirculatingItem <|-- Book
+CirculatingItem <|-- DVD
+Catalogue "1" o-- "*" Item
+CirculatingItem "*" --> "0..1" Member : borrower
+CirculatingItem "1" *-- "0..*" Hold : hold queue
+Hold "*" --> "1" Member : requested by
+Librarian ..> Catalogue
+Librarian ..> Member
+
+note right of Book : Loan period is 21 days
+note right of DVD : Loan period is 7 days
+note right of CirculatingItem
+  A member logs in and finds the item in the catalogue.
+  The circulating item checks its current borrower.
+  If the item is on loan, it queues a hold for the member.
+end note
 
 @enduml
